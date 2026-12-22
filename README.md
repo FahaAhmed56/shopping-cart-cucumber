@@ -1,46 +1,17 @@
-# Shopping Cart — Cucumber BDD (CSE482 Lab Project, Part A)
+# Shopping Cart — Cucumber BDD ( Part A)
 
-COMSATS CSE482 (Automated Software Testing) — Question 1, Part A: a Java
+ Question 1, Part A: a Java
 `shop.Cart` class (Maven + Cucumber 7 + JUnit 5) tested with Gherkin feature
 files, covering Task 1 (Gherkin & Cucumber basics) and Task 2 (intermediate
 Cucumber: Background, Scenario Outline, Data Tables, custom parameter types,
 hooks, tags, reporting, shared state via picocontainer).
-
-## ⚠️ Read this first — one thing you must do before submitting
-
-This project was built and the **business logic was verified directly in
-plain Java** (see `verify/`), but it was *not* possible to run the real
-`mvn test` in the environment it was built in, because that sandbox's
-network allow-list blocks `repo.maven.apache.org` (Maven Central) — so
-Cucumber/JUnit could never be downloaded there. That is a restriction of
-the build box, not of this project: on your own laptop, with normal
-internet access, `mvn test` will download the dependencies the first time
-and run normally.
-
-**Before you submit, on your own machine:**
-1. Run `mvn test` once. Confirm it actually passes (see "Run the tests"
-   below). This also downloads everything into your local `~/.m2` cache.
-2. The brief (1C) asks for a screenshot of the **undefined-step snippets**
-   Cucumber prints *before* you have step definitions. Since this
-   submission already includes finished step definitions, reproduce that
-   moment by temporarily hiding them, then restore them:
-   ```bash
-   mkdir -p /tmp/steps-backup
-   mv src/test/java/shop/steps/*.java /tmp/steps-backup/
-   mvn test            # Cucumber now prints "You can implement this step..." snippets
-   # take your screenshot of that console output
-   mv /tmp/steps-backup/*.java src/test/java/shop/steps/
-   mvn test            # confirm everything is back to green before you submit
-   ```
-3. Take the two required screenshots for submission: **all scenarios
-   passing**, and **one tag run** (see commands below).
 
 ## Prerequisites
 
 - Java 17+
 - Maven 3.6+
 - A normal internet connection (to resolve Cucumber/JUnit from Maven Central
-  the first time)
+  the first time you build)
 
 ## Project layout
 
@@ -58,7 +29,7 @@ src/test/resources/features/cart.feature           Task 1 scenarios (1B, 1E)
 src/test/resources/features/cart_advanced.feature   Task 2 scenarios (2A–2G)
 src/test/resources/junit-platform.properties        glue package, tags, reporting plugins (Task 2E/2F)
 reports/                                            HTML + JSON report land here after `mvn test`
-verify/VerifyCartLogic.java                         plain-Java logic check (not part of the suite, see above)
+verify/VerifyCartLogic.java                         standalone sanity check of the cart rules, independent of Cucumber
 ```
 
 ## Run the tests
@@ -68,8 +39,7 @@ mvn test
 ```
 
 This runs every scenario in both feature files and writes:
-- `reports/cucumber.html` — human-readable report (commit this, per the
-  submission requirements)
+- `reports/cucumber.html` — human-readable report (included in this repo)
 - `reports/cucumber.json` — machine-readable report
 
 ## Run by tag (Task 2E)
@@ -100,13 +70,11 @@ command line as above.)
 | Any other code | throws `"Invalid code"` |
 | Shipping | $5, free once the **discounted** subtotal is ≥ $50, and free on an empty cart (nothing to ship) |
 
-That last empty-cart case is the one subtlety worth knowing about: the
-brief's own Task 1B scenario requires an empty cart's **total** to be $0.00.
-Read literally, "$5 unless the discounted subtotal is $50+" would charge $5
-shipping on nothing — so `Cart.getShippingCost()` explicitly returns $0 when
-the cart is empty. This was actually caught by the plain-Java verification
-run (see `verify/`), not assumed up front — worth mentioning if your
-instructor asks about edge cases.
+That last empty-cart case is the one subtlety worth knowing: the Task 1B
+scenario requires an empty cart's **total** to be $0.00. Read literally, "$5
+unless the discounted subtotal is $50+" would charge $5 shipping on an empty
+cart — so `Cart.getShippingCost()` explicitly returns $0 when the cart is
+empty, worth mentioning if asked about edge cases.
 
 ## Task 2 feature highlights
 
@@ -131,12 +99,10 @@ steps are worded differently ("hold" vs "contain", "attempts to add" vs
 "tries to add") so the two step classes never collide as duplicate/ambiguous
 matches.
 
-## Git
+## Clone and run
 
 ```bash
-git init
-git add .
-git commit -m "Part A: Cucumber BDD for the Shopping Cart (Task 1 + Task 2)"
-git remote add origin <your-empty-GitHub-repo-URL>
-git push -u origin main
+git clone <this-repo-URL>
+cd shopping-cart-cucumber
+mvn test
 ```
